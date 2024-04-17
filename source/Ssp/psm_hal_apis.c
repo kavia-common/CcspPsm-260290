@@ -80,6 +80,7 @@
 
 #if defined(CS_XB7)
 #include "wifi_oem_api.h"
+#include "rdkconfig.h"
 #define MIN_VAP_INDEX 0
 #define MAX_VAP_INDEX 11
 #endif
@@ -87,8 +88,9 @@
 #if defined (_XB6_PRODUCT_REQ_) && !defined (CS_XB7) && !defined (_XB7_PRODUCT_REQ_) && !defined(_LG_OFW_)
 #include "qtn_debug.h"
 #include "wifi_oem_api.h"
+#include "rdkconfig.h"
 extern int qtn_gen_ssid_default(char *ssid_buff);
-#endif 
+#endif
 
 #if (defined (_XB7_PRODUCT_REQ_) || defined (_CBR_PRODUCT_REQ_)) && defined (_COSA_BCM_ARM_) && !defined(_SCER11BEL_PRODUCT_REQ_) || defined(_XER5_PRODUCT_REQ_)
 #include "factory_info_api.h"
@@ -271,9 +273,10 @@ int PsmHal_GetCustomParams( PsmHalParam_t **params, int *cnt)
     int ret;
     int apIndex;
     FILE *fp=NULL;
-    char lnf[MAX_VALUE_SZ] = {0};
+    uint8_t *lnfbuf=NULL;
+    size_t lnfsize;
     const char *lnfpassphrase = "/lnf_file1";
-
+    errno_t rc = -1;
     char *BssSsid       = "eRT.com.cisco.spvtg.ccsp.Device.WiFi.Radio.SSID.%d.SSID";
     char *BssPassphrase = "eRT.com.cisco.spvtg.ccsp.Device.WiFi.Radio.SSID.%d.Passphrase";
 
@@ -305,14 +308,12 @@ int PsmHal_GetCustomParams( PsmHalParam_t **params, int *cnt)
 
     *cnt = c;
 
-    fp=v_secure_popen("r", "/usr/bin/GetConfigFile %s stdout", lnfpassphrase);
-    if(fp == NULL)
+    if(rdkconfig_get(&lnfbuf, &lnfsize, lnfpassphrase))
     {
-            printf("Failed to read GetConfigFile File");
-            return -1;
+	printf(("%s, Extraction failure for lnf value\n",__FUNCTION__));
+	return -1;
     }
-    fgets(lnf, sizeof lnf, fp);
-    v_secure_pclose(fp);
+    lnfbuf[strcspn((const char*)lnfbuf, "\n")] = '\0';
 
     for( apIndex = MIN_VAP_INDEX; apIndex <= MAX_VAP_INDEX; apIndex++ )
     {
@@ -336,7 +337,7 @@ int PsmHal_GetCustomParams( PsmHalParam_t **params, int *cnt)
         //fill PSM database field name and default value
         snprintf( (*params)[apIndex*2+1].name, MAX_NAME_SZ, BssPassphrase, apIndex+1);
         if( apIndex >= 6 && apIndex <= 7){
-                strncpy ( (*params)[apIndex*2+1].value, lnf, MAX_VALUE_SZ);
+                strncpy ( (*params)[apIndex*2+1].value, (const char*)lnfbuf, MAX_VALUE_SZ);
         }else{
                 strncpy ( (*params)[apIndex*2+1].value, default_passphrase[apIndex], MAX_VALUE_SZ);
         }
@@ -350,6 +351,10 @@ int PsmHal_GetCustomParams( PsmHalParam_t **params, int *cnt)
             {
                strncpy( (*params)[apIndex*2+1].value, buff, MAX_VALUE_SZ);
             }
+        }
+
+        if (rdkconfig_free(&lnfbuf, lnfsize)  == RDKCONFIG_FAIL) {
+            printf("%s, Memory deallocation for lnf value failed \n",__FUNCTION__);
         }
           printf("-- param[%d]: %s=[%s]\n", (apIndex*2+1), (*params)[apIndex*2+1].name, (*params)[apIndex*2+1].value);
     }
@@ -643,19 +648,17 @@ int PsmHal_GetCustomParams( PsmHalParam_t **params, int *cnt)
     char passphrase_5g_xfinity_default[128] = {0};
     char passphrase_2g_LnF_default[128] = {0};
     char passphrase_5g_LnF_default[128] = {0};
-    FILE *fp=NULL;
-    char lnf[MAX_VALUE_SZ] = {0};
     int ret;
     int apIndex;
+    uint8_t *lnfbuf=NULL;
+    size_t lnfsize;
 
-    fp=v_secure_popen("r", "/usr/bin/GetConfigFile %s stdout", lnfpassphrase);
-    if(fp == NULL)
+    if(rdkconfig_get(&lnfbuf, &lnfsize, lnfpassphrase))
     {
-            printf("Failed to read GetConfigFile File");
-            return -1;
+        qprintf(DBG_LEVEL_DEBUG | QTN_DBG_CCSP_PSM, "[psm_hal dbg] : func[%s] Extraction failure for lnf value\n", __FUNCTION__);
+        return ANSC_STATUS_FAILURE;
     }
-    fgets(lnf, sizeof lnf, fp);
-    v_secure_pclose(fp);
+    lnfbuf[strcspn((const char*)lnfbuf, "\n")] = '\0';
 
     for(apIndex = 0 ; apIndex <= 8 ; apIndex++){
         ret = wifi_get_oem_default_AP_passphrase_string(apIndex, buff);
@@ -697,9 +700,12 @@ int PsmHal_GetCustomParams( PsmHalParam_t **params, int *cnt)
                         else if ( apIndex == 5 )
                                 strncpy(passphrase_5g_xfinity_default, passphrase_xfinity_default, sizeof(passphrase_5g_xfinity_default));
                         else if ( apIndex == 6 )
-                                strncpy(passphrase_2g_LnF_default, lnf, sizeof(passphrase_2g_LnF_default));
+                                strncpy(passphrase_2g_LnF_default, (const char*)lnfbuf, sizeof(passphrase_2g_LnF_default));
                         else if ( apIndex == 7 )
-                                strncpy(passphrase_5g_LnF_default, lnf, sizeof(passphrase_5g_LnF_default));
+                                strncpy(passphrase_5g_LnF_default, (const char*)lnfbuf, sizeof(passphrase_5g_LnF_default));
+        }
+        if (rdkconfig_free(&lnfbuf, lnfsize)  == RDKCONFIG_FAIL) {
+           qprintf(DBG_LEVEL_DEBUG | QTN_DBG_CCSP_PSM, "[psm_hal dbg] : func[%s] Memory deallocation for lnf value failed\n", __FUNCTION__);
         }
     }
     for(apIndex = 0 ; apIndex <= 8 ; apIndex++){
