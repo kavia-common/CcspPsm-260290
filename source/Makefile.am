@@ -16,9 +16,9 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 ##########################################################################
-if WITH_GTEST_SUPPORT
+if UNIT_TEST_DOCKER_SUPPORT
 SUBDIRS = test
-endif
+else
 
 ACLOCAL_AMFLAGS = -I m4
 
@@ -52,3 +52,4 @@ PsmSsp_SOURCES = \
     PsmSysRegistry/psm_sysro_control.c
 
 PsmSsp_LDFLAGS = -lccsp_common $(SYSTEMD_LDFLAGS) -lsyscfg -lutapi -lutctx -lprivilege -lrbus -lcjson -lpthread -lrdkconfig
+endif
