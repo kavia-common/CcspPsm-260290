@@ -51,5 +51,10 @@ PsmSsp_SOURCES = \
     PsmSysRegistry/psm_sysro_operation.c \
     PsmSysRegistry/psm_sysro_control.c
 
-PsmSsp_LDFLAGS = -lccsp_common $(SYSTEMD_LDFLAGS) -lsyscfg -lutapi -lutctx -lprivilege -lrbus -lcjson -lpthread -lrdkconfig
+PsmSsp_LDFLAGS = -lccsp_common $(SYSTEMD_LDFLAGS) -lsyscfg -lutapi -lutctx -lprivilege -lrbus -lcjson -lpthread
+
+if IS_LIBRDKCONFIG_ENABLED
+PsmSsp_CFLAGS += $(LIBRDKCONFIG_FLAG)
+PsmSsp_LDFLAGS += -lrdkconfig
+endif
 endif

@@ -85,6 +85,10 @@
 #define MAX_VAP_INDEX 11
 #endif
 
+#if defined(LIBRDKCONFIG_BUILD)
+#include "rdkconfig.h"
+#endif
+
 #if defined (_XB6_PRODUCT_REQ_) && !defined (CS_XB7) && !defined (_XB7_PRODUCT_REQ_) && !defined(_LG_OFW_)
 #include "qtn_debug.h"
 #include "wifi_oem_api.h"
@@ -267,7 +271,7 @@ int wifi_get_oem_default_AP_passphrase_string(int apIndex, char *output_psk)
 
 int PsmHal_GetCustomParams( PsmHalParam_t **params, int *cnt)
 {
-#if defined (CS_XB7)
+#if defined (CS_XB7) && defined (LIBRDKCONFIG_BUILD)
     int c = (MAX_VAP_INDEX-MIN_VAP_INDEX+1)*2;
     char buff[MAX_VALUE_SZ] = {0};
     int ret;
@@ -605,7 +609,7 @@ int PsmHal_GetCustomParams( PsmHalParam_t **params, int *cnt)
 */
 
         return  0;
-#elif defined (_XB6_PRODUCT_REQ_) && !defined (CS_XB7) && !defined (_XB7_PRODUCT_REQ_) && !defined(_LG_OFW_)
+#elif defined (_XB6_PRODUCT_REQ_) && !defined (CS_XB7) && !defined (_XB7_PRODUCT_REQ_) && !defined(_LG_OFW_) && defined (LIBRDKCONFIG_BUILD)
     int c = 16;
     char buff[128] = {0};
     const char *Bss1Ssid = "eRT.com.cisco.spvtg.ccsp.Device.WiFi.Radio.SSID.1.SSID";
