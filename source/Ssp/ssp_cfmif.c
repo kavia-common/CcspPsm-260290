@@ -450,6 +450,20 @@ typedef struct Param_Present
     "Device.X_RDKCENTRAL-COM_Webpa.TokenServer.URL",false},
   { "Device.X_RDKCENTRAL-COM_Webpa.DNSText.URL",
      "Device.X_RDKCENTRAL-COM_Webpa.DNSText.URL",false}
+#if defined(_RDKB_GLOBAL_PRODUCT_REQ_)
+  ,{ "dmsb.lanmanagemententry.lanulaenable",
+     "Device.X_RDK_Features.LANIPv6ULA",false},
+  { "dmsb.lanmanagemententry.lanipv6enable",
+     "Device.X_RDK_Features.LANIPv6ULA",false},
+  { "dmsb.wanmanager.BackupWanDnsSupport",
+     "Device.X_RDK_Features.BackupWanDns",false},
+  { "dmsb.wanmanager.IPv6EUI64FormatSupport",
+     "Device.X_RDK_Features.IPv6EUI64FormatSupport",false},
+  { "dmsb.wanmanager.ConfigureWANIPv6OnLANBridgeSupport",
+     "Device.X_RDK_Features.ConfigureWANIPv6OnLANBridgeSupport",false},
+  { "dmsb.wanmanager.UseWANMACForManagementServices",
+     "Device.X_RDK_Features.UseWANMACForManagementServices",false}
+#endif /* _RDKB_GLOBAL_PRODUCT_REQ_ */
 };
 
 static void insert (char *Name, char *value)
@@ -1064,6 +1078,179 @@ int Psm_GetCustomPartnersParams( PsmHalParam_t **params, int *cnt )
                                 //Increment the count by 1
                                 localCount++;
             }
+
+#if defined(_RDKB_GLOBAL_PRODUCT_REQ_)
+            /* Device.X_RDK_Features.LANIPv6ULA */
+
+            //Get the syscfg.db value of PSM Param
+            memset( value_buf, 0 , sizeof( value_buf ) );
+            ret = syscfg_get( NULL, "LANULASupport", value_buf, sizeof( value_buf ) );
+
+            if( ( ret == 0 ) && \
+                ( '\0' != value_buf[ 0 ] )
+               )
+            {
+                char acValueBuffer[8] = {0};
+
+                //Needs to update PSM as a upper case value
+                if(strncmp(value_buf, "true", strlen("true")) == 0)
+                {
+                    snprintf(acValueBuffer, sizeof(acValueBuffer), "TRUE");
+                }
+                else
+                {
+                    snprintf(acValueBuffer, sizeof(acValueBuffer), "FALSE");
+                }
+
+                //Copy the PSM Paramater name
+                sprintf( localparamArray[ localCount ].name , "%s", "dmsb.lanmanagemententry.lanulaenable" );
+                sprintf( localparamArray[ localCount ].value, "%s", acValueBuffer );
+                CcspTraceInfo(("-- %s - Name :%s Value:%s\n", __FUNCTION__, localparamArray[ localCount ].name, localparamArray[ localCount ].value ));
+                
+                //Increment the count by 1
+                localCount++;
+
+                sprintf( localparamArray[ localCount ].name , "%s", "dmsb.lanmanagemententry.lanipv6enable" );
+                sprintf( localparamArray[ localCount ].value, "%s", acValueBuffer );
+                CcspTraceInfo(("-- %s - Name :%s Value:%s\n", __FUNCTION__, localparamArray[ localCount ].name, localparamArray[ localCount ].value ));
+
+                //Increment the count by 1
+                localCount++;
+            }	
+
+            /* Device.X_RDK_Features.BackupWanDns */
+            //Get the syscfg.db value of PSM Param
+            memset( value_buf, 0 , sizeof( value_buf ) );
+            ret = syscfg_get( NULL, "BackupWanDnsSupport", value_buf, sizeof( value_buf ) );
+
+            if( ( ret == 0 ) && \
+                ( '\0' != value_buf[ 0 ] )
+               )
+            {
+                char acValueBuffer[8] = {0};
+
+                //Needs to update PSM as a upper case value
+                if(strncmp(value_buf, "true", strlen("true")) == 0)
+                {
+                    snprintf(acValueBuffer, sizeof(acValueBuffer), "TRUE");
+                }
+                else
+                {
+                    snprintf(acValueBuffer, sizeof(acValueBuffer), "FALSE");
+                }
+
+                //Copy the PSM Paramater name
+                sprintf( localparamArray[ localCount ].name , "%s", "dmsb.wanmanager.BackupWanDnsSupport" );
+                sprintf( localparamArray[ localCount ].value, "%s", acValueBuffer );
+                CcspTraceInfo(("-- %s - Name :%s Value:%s\n", __FUNCTION__, localparamArray[ localCount ].name, localparamArray[ localCount ].value ));
+                
+                //Increment the count by 1
+                localCount++;
+
+                // Remove DB variable. It won't be used
+                syscfg_unset( NULL, "BackupWanDnsSupport" );
+            }	
+
+            /* Device.X_RDK_Features.IPv6EUI64FormatSupport */
+            //Get the syscfg.db value of PSM Param
+            memset( value_buf, 0 , sizeof( value_buf ) );
+            ret = syscfg_get( NULL, "IPv6EUI64FormatSupport", value_buf, sizeof( value_buf ) );
+
+            if( ( ret == 0 ) && \
+                ( '\0' != value_buf[ 0 ] )
+               )
+            {
+                char acValueBuffer[8] = {0};
+
+                //Needs to update PSM as a upper case value
+                if(strncmp(value_buf, "true", strlen("true")) == 0)
+                {
+                    snprintf(acValueBuffer, sizeof(acValueBuffer), "TRUE");
+                }
+                else
+                {
+                    snprintf(acValueBuffer, sizeof(acValueBuffer), "FALSE");
+                }
+
+                //Copy the PSM Paramater name
+                sprintf( localparamArray[ localCount ].name , "%s", "dmsb.wanmanager.IPv6EUI64FormatSupport" );
+                sprintf( localparamArray[ localCount ].value, "%s", acValueBuffer );
+                CcspTraceInfo(("-- %s - Name :%s Value:%s\n", __FUNCTION__, localparamArray[ localCount ].name, localparamArray[ localCount ].value ));
+                
+                //Increment the count by 1
+                localCount++;
+
+                // Remove DB variable. It won't be used
+                syscfg_unset( NULL, "IPv6EUI64FormatSupport" );
+            }
+
+            /* Device.X_RDK_Features.ConfigureWANIPv6OnLANBridgeSupport */
+            //Get the syscfg.db value of PSM Param
+            memset( value_buf, 0 , sizeof( value_buf ) );
+            ret = syscfg_get( NULL, "ConfigureWANIPv6OnLANBridgeSupport", value_buf, sizeof( value_buf ) );
+
+            if( ( ret == 0 ) && \
+                ( '\0' != value_buf[ 0 ] )
+               )
+            {
+                char acValueBuffer[8] = {0};
+
+                //Needs to update PSM as a upper case value
+                if(strncmp(value_buf, "true", strlen("true")) == 0)
+                {
+                    snprintf(acValueBuffer, sizeof(acValueBuffer), "TRUE");
+                }
+                else
+                {
+                    snprintf(acValueBuffer, sizeof(acValueBuffer), "FALSE");
+                }
+
+                //Copy the PSM Paramater name
+                sprintf( localparamArray[ localCount ].name , "%s", "dmsb.wanmanager.ConfigureWANIPv6OnLANBridgeSupport" );
+                sprintf( localparamArray[ localCount ].value, "%s", acValueBuffer );
+                CcspTraceInfo(("-- %s - Name :%s Value:%s\n", __FUNCTION__, localparamArray[ localCount ].name, localparamArray[ localCount ].value ));
+                
+                //Increment the count by 1
+                localCount++;
+
+                // Remove DB variable. It won't be used
+                syscfg_unset( NULL, "ConfigureWANIPv6OnLANBridgeSupport" );
+            }
+
+            /* Device.X_RDK_Features.UseWANMACForManagementServices */
+            //Get the syscfg.db value of PSM Param
+            memset( value_buf, 0 , sizeof( value_buf ) );
+            ret = syscfg_get( NULL, "UseWANMACForManagementServices", value_buf, sizeof( value_buf ) );
+
+            if( ( ret == 0 ) && \
+                ( '\0' != value_buf[ 0 ] )
+               )
+            {
+                char acValueBuffer[8] = {0};
+
+                //Needs to update PSM as a upper case value
+                if(strncmp(value_buf, "true", strlen("true")) == 0)
+                {
+                    snprintf(acValueBuffer, sizeof(acValueBuffer), "TRUE");
+                }
+                else
+                {
+                    snprintf(acValueBuffer, sizeof(acValueBuffer), "FALSE");
+                }
+
+                //Copy the PSM Paramater name
+                sprintf( localparamArray[ localCount ].name , "%s", "dmsb.wanmanager.UseWANMACForManagementServices" );
+                sprintf( localparamArray[ localCount ].value, "%s", acValueBuffer );
+                CcspTraceInfo(("-- %s - Name :%s Value:%s\n", __FUNCTION__, localparamArray[ localCount ].name, localparamArray[ localCount ].value ));
+                
+                //Increment the count by 1
+                localCount++;
+
+                // Remove DB variable. It won't be used
+                syscfg_unset( NULL, "UseWANMACForManagementServices" );
+            }
+#endif /* _RDKB_GLOBAL_PRODUCT_REQ_ */
+
 			syscfg_commit();
 
 			//Initialize count as 0 here
