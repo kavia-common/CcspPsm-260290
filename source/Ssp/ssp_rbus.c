@@ -209,6 +209,15 @@ static int setParameterValues_rbus(rbusObject_t inParams, rbusObject_t outParams
             returnStatus = setParameterValues(0, 0, val, 1, 0, NULL, NULL);
             CcspTraceWarning(("%s Add entry:  param : %s , val : %s %s , return %d +++\n", __func__,((returnStatus != CCSP_SUCCESS)? "failed" : "success"), val->parameterName, val->parameterValue, returnStatus));
         }
+        if (val->parameterName)
+        {
+                AnscFreeMemory(val->parameterName);
+        }
+        if (val->parameterValue)
+        {
+                AnscFreeMemory(val->parameterValue);
+        }
+
         AnscFreeMemory(val);
         free(parameterValue);
     }
@@ -293,6 +302,16 @@ static int getParameterValues_rbus(rbusObject_t inParams, rbusObject_t outParams
                     CcspTraceError(("%s Unable to set the value %s of type %lu",__func__,val[i]->parameterValue,(ULONG)val[i]->type));
                 }
                 rbusValue_Release(value);
+
+                if(val[i]->parameterName)
+                {
+                    AnscFreeMemory(val[i]->parameterName);
+                }
+                if(val[i]->parameterValue)
+                {
+                    AnscFreeMemory(val[i]->parameterValue);
+                }
+                AnscFreeMemory(val[i]);
              }
          }
          AnscFreeMemory(val);
