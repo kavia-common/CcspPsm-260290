@@ -606,6 +606,7 @@ int merge_missing_Partner_params()
         }
         free(data);
         data=NULL;
+        cJSON_Delete(buf);
     }
 return 0;
 }
