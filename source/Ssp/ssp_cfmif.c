@@ -464,7 +464,9 @@ typedef struct Param_Present
   { "dmsb.wanmanager.UseWANMACForManagementServices",
      "Device.X_RDK_Features.UseWANMACForManagementServices",false},
   { "dmsb.wanmanager.if.1.VirtualInterface.1.IP.ConnectivityCheckType",
-     "Device.X_RDK_Features.WANConnectivityCheckType",0}
+     "Device.X_RDK_Features.WANConnectivityCheckType",0},
+  { "dmsb.wanmanager.InterfaceVLANMarkingSupport",
+     "Device.X_RDK_Features.InterfaceVLANMarkingSupport",false}
 #endif /* _RDKB_GLOBAL_PRODUCT_REQ_ */
 };
 
@@ -1272,7 +1274,40 @@ int Psm_GetCustomPartnersParams( PsmHalParam_t **params, int *cnt )
                
                 //Increment the count by 1
                 localCount++;
-            }		
+            }
+
+            /* Device.X_RDK_Features.InterfaceVLANMarkingSupport */
+            //Get the syscfg.db value of PSM Param
+            memset( value_buf, 0 , sizeof( value_buf ) );
+            ret = syscfg_get( NULL, "InterfaceVLANMarkingSupport", value_buf, sizeof( value_buf ) );
+
+            if( ( ret == 0 ) && \
+                ( '\0' != value_buf[ 0 ] )
+               )
+            {
+                char acValueBuffer[8] = {0};
+		
+                //Needs to update PSM as a upper case value
+                if(strncmp(value_buf, "true", strlen("true")) == 0)
+                {
+                    snprintf(acValueBuffer, sizeof(acValueBuffer), "TRUE");
+                }
+                else
+                {
+                    snprintf(acValueBuffer, sizeof(acValueBuffer), "FALSE");
+                }
+
+                //Copy the PSM Paramater name
+                sprintf( localparamArray[ localCount ].name , "%s", "dmsb.wanmanager.InterfaceVLANMarkingSupport" );
+                sprintf( localparamArray[ localCount ].value, "%s", acValueBuffer );
+                CcspTraceInfo(("-- %s - Name :%s Value:%s\n", __FUNCTION__, localparamArray[ localCount ].name, localparamArray[ localCount ].value ));
+                
+                //Increment the count by 1
+                localCount++;
+
+                // Remove DB variable. It won't be used
+                syscfg_unset( NULL, "InterfaceVLANMarkingSupport" );
+            }
 #endif /* _RDKB_GLOBAL_PRODUCT_REQ_ */
 
 			syscfg_commit();
