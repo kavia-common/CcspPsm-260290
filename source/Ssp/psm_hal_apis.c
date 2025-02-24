@@ -440,7 +440,7 @@ int PsmHal_GetCustomParams( PsmHalParam_t **params, int *cnt)
                 if( ret == 0 && strlen((const char *)buff) >= 8 &&
                         strcmp(buff, "Unprogrammed or unknown NVM parameter") != 0 )
                 {
-                        printf("[psm_hal dbg] : func[%s] line[%d], get psk[%s] from OEM\n", __FUNCTION__, __LINE__, buff);
+                       // printf("[psm_hal dbg] : func[%s] line[%d], get psk[%s] from OEM\n", __FUNCTION__, __LINE__, buff);
                         if (apIndex == 0)
                                 strncpy(passphrase_2g_default, buff, sizeof(passphrase_2g_default));
                         else if (apIndex == 1)
@@ -463,7 +463,7 @@ int PsmHal_GetCustomParams( PsmHalParam_t **params, int *cnt)
                 else
                 {
                      /* Failed to get psk from OEM */
-                        printf("[psm_hal dbg] : func[%s] line[%d], faild to get psk[%s] from OEM, use RDKB default.\n", __FUNCTION__, __LINE__, buff);
+                     // printf("[psm_hal dbg] : func[%s] line[%d], faild to get psk[%s] from OEM, use RDKB default.\n", __FUNCTION__, __LINE__, buff);
                         if ( apIndex == 0 )
                                 strncpy(passphrase_2g_default, passphrase_private_default, sizeof(passphrase_2g_default));
                         else if ( apIndex == 1 )
@@ -593,10 +593,11 @@ int PsmHal_GetCustomParams( PsmHalParam_t **params, int *cnt)
        memcpy((*params)[15].value, passphrase_6g_xhs_default, strlen((const char *)passphrase_6g_xhs_default)+1);
 #endif
         printf("[psm_hal dbg] : func[%s] line[%d] count[%d]\n", __FUNCTION__, __LINE__, *cnt);
-        printf("[psm_hal dbg] : func[%s] line[%d] param0->name[%s] param0->value[%s]\n", __FUNCTION__, __LINE__, (*params)[0].name, (*params)[0].value);
+/*      printf("[psm_hal dbg] : func[%s] line[%d] param0->name[%s] param0->value[%s]\n", __FUNCTION__, __LINE__, (*params)[0].name, (*params)[0].value);
         printf("[psm_hal dbg] : func[%s] line[%d] param1->name[%s] param1->value[%s]\n", __FUNCTION__, __LINE__, (*params)[1].name, (*params)[1].value);
         printf("[psm_hal dbg] : func[%s] line[%d] param2->name[%s] param2->value[%s]\n", __FUNCTION__, __LINE__, (*params)[2].name, (*params)[2].value);
         printf("[psm_hal dbg] : func[%s] line[%d] param3->name[%s] param3->value[%s]\n", __FUNCTION__, __LINE__, (*params)[3].name, (*params)[3].value);
+*/
 
         return  0;
 #elif defined (_XB6_PRODUCT_REQ_) && !defined (CS_XB7) && !defined (_XB7_PRODUCT_REQ_) && !defined(_LG_OFW_)
