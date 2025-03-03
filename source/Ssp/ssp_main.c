@@ -324,12 +324,9 @@ int main(int argc, char* argv[])
   
     appcaps.caps = NULL;
     appcaps.user_name = NULL;
-    blocklist_ret = isBlocklisted();
-    if(!blocklist_ret){
-         init_capability();
-         drop_root_caps(&appcaps);
-         CcspTraceInfo(("Dropping root privileges\n"));
-    }
+    init_capability();
+    drop_root_caps(&appcaps);
+    CcspTraceInfo(("Dropping root privileges\n"));
 
     if ( bRunAsDaemon )
     	daemonize();
