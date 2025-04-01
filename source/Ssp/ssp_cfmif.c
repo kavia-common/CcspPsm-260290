@@ -533,7 +533,7 @@ int merge_missing_Partner_params()
 {
     if( IsParameterMissed())
     {
-        #define BOOTSTRAP_INFO_FILE             "/nvram/bootstrap.json"
+        #define BOOTSTRAP_INFO_FILE             "/opt/secure/bootstrap.json"
         cJSON* buf = NULL;
         FILE* fp=NULL;
         int len =0;
