@@ -207,7 +207,7 @@ static int setParameterValues_rbus(rbusObject_t inParams, rbusObject_t outParams
         if (ret == RBUS_ERROR_SUCCESS)
         {
             returnStatus = setParameterValues(0, 0, val, 1, 0, NULL, NULL);
-            CcspTraceWarning(("%s Add entry:  param : %s , val : %s %s , return %d +++\n", __func__,((returnStatus != CCSP_SUCCESS)? "failed" : "success"), val->parameterName, val->parameterValue, returnStatus));
+            CcspTraceDebug(("%s Add entry:  param : %s , val : %s %s , return %d \n", __func__,((returnStatus != CCSP_SUCCESS)? "failed" : "success"), val->parameterName, val->parameterValue, returnStatus));
         }
         if (val->parameterName)
         {
@@ -287,15 +287,14 @@ static int getParameterValues_rbus(rbusObject_t inParams, rbusObject_t outParams
                     rbusObject_SetProperty(outParams,out_prop);
                     free(str_value);
                     rbusProperty_Release(out_prop);
-		    if(NULL == strstr(val[i]->parameterName, "Passphrase"))
-		    {
-                      CcspTraceWarning(("%s ParammeterName[%d]-%s, ParameeterValue:%s\n  ",__func__,i, val[i]->parameterName, val[i]->parameterValue));
-		    }
-		    else
-		    {
-	              CcspTraceWarning(("%s Not printing the value of parameter ParameterName[%d]-%s as it disclose the confidential information\n",__func__,i, val[i]->parameterName));
-		    }
-
+                    if(NULL == strstr(val[i]->parameterName, "Passphrase"))
+                    {
+                        CcspTraceInfo(("%s ParammeterName[%d]-%s, ParameterValue:%s\n  ",__func__,i, val[i]->parameterName, val[i]->parameterValue));
+                    }
+                    else
+                    {
+                        CcspTraceWarning(("%s Not printing the value of parameter ParameterName[%d]-%s as it disclose the confidential information\n",__func__,i, val[i]->parameterName));
+                    }
                 }
                 else
                 {
@@ -358,7 +357,7 @@ static int getParameterNames_rbus(rbusObject_t inParams, rbusObject_t outParams)
             rbusObject_SetProperty(outParams, out_prop);
             rbusProperty_Release(out_prop);
             rbusValue_Release(writableValue);
-            CcspTraceWarning(("%s-ParameterName[%d]-%s\n", __func__, i, val[i]->parameterName));
+            CcspTraceInfo(("%s-ParameterName[%d]-%s\n", __func__, i, val[i]->parameterName));
             if(val[i]->parameterName)
                 AnscFreeMemory(val[i]->parameterName);
             AnscFreeMemory(val[i]);
@@ -410,7 +409,7 @@ static int delParameterValues_rbus(rbusObject_t inParams, rbusObject_t outParams
         if (result == CCSP_SUCCESS)
         {
             setOutparams(outParams,parameterAttribute->parameterName,true);
-            CcspTraceError(("---- %s delete entry: %s success \n", __func__,parameterAttribute->parameterName));
+            CcspTraceDebug(("%s delete entry: %s success \n", __func__,parameterAttribute->parameterName));
         }
         else
         {
@@ -427,8 +426,7 @@ static rbusError_t psmDel(rbusHandle_t handle, char const* methodName, rbusObjec
 {
     (void)handle;
     (void)asyncHandle;
-
-    CcspTraceInfo(("psmDel called: %s %s\n",__func__,methodName));
+    (void)methodName;
     return delParameterValues_rbus(inParams,outParams);
 }
 
@@ -436,8 +434,7 @@ static rbusError_t psmGetNames(rbusHandle_t handle, char const* methodName, rbus
 {
     (void)handle;
     (void)asyncHandle;
-
-    CcspTraceInfo(("psmGetNames called: %s %s\n",__func__,methodName));
+    (void)methodName;
     return getParameterNames_rbus(inParams, outParams);
 }
 
@@ -445,8 +442,7 @@ static rbusError_t psmGet(rbusHandle_t handle, char const* methodName, rbusObjec
 {
     (void)handle;
     (void)asyncHandle;
-
-    CcspTraceInfo(("psmGet called: %s %s\n",__func__,methodName));
+    (void)methodName;
     return getParameterValues_rbus(inParams, outParams);
 }
 
@@ -454,8 +450,7 @@ static rbusError_t psmSet(rbusHandle_t handle, char const* methodName, rbusObjec
 {
     (void)handle;
     (void)asyncHandle;
-
-    CcspTraceInfo(("psmSet called: %s %s\n",__func__,methodName));
+    (void)methodName;
     return setParameterValues_rbus(inParams, outParams);
 }
 
